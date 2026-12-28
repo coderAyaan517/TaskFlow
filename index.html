@@ -11,7 +11,11 @@
 <body>
     <main>
         <nav>
-            <div class="left">TaskFlow</div>
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="left">TaskFlow</span>
+            </div>
+            
             <div class="right">
                 <button id="toggleModal">Add new Task</button>
             </div>
@@ -20,22 +24,22 @@
         <section class="board">
             <div id="todo" class="task-column">
                 <div class="heading">
-                    <div class="left">To Do</div>
-                    <div class="right">0</div>
+                    <div class="left"><span class="status-dot todo-dot"></span>To Do</div>
+                    <div class="count">0</div>
                 </div>
             </div>
 
             <div id="progress" class="task-column">
                 <div class="heading">
-                    <div class="left">In Progress</div>
-                    <div class="right">0</div>
+                    <div class="left"><span class="status-dot progress-dot"></span>In Progress</div>
+                    <div class="count">0</div>
                 </div>
             </div>
 
             <div id="done" class="task-column">
                 <div class="heading">
-                    <div class="left">Done</div>
-                    <div class="right">0</div>
+                    <div class="left"><span class="status-dot done-dot"></span>Done</div>
+                    <div class="count">0</div>
                 </div>
             </div>
         </section>
@@ -43,10 +47,41 @@
 
     <div class="modal add-new-task">
         <div class="bg"></div>
+
         <div class="center">
-            <input type="text" id="taskTitle" placeholder="Task Title" />
-            <textarea id="taskDescription" placeholder="Task Description"></textarea>
-            <button id="addNewTask" class="add-task-btn">Add Task</button>
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">New task</span>
+                    <h2>Create a task</h2>
+                </div>
+
+                <button id="closeModal" class="close-modal" type="button" aria-label="Close modal">&times;</button>
+            </div>
+
+            <label for="taskTitle">Title</label>
+            <input type="text" id="taskTitle" placeholder="What needs to be done?" />
+
+            <label for="taskDescription">Description</label>
+            <textarea id="taskDescription" placeholder="Add a short description"></textarea>
+
+            <div class="task-options">
+                <div>
+                    <label for="taskPriority">Priority</label>
+
+                    <select id="taskPriority">
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="taskDueDate">Due date</label>
+                    <input type="date" id="taskDueDate" />
+                </div>
+            </div>
+
+            <button id="addNewTask" class="add-task-btn" type="button">Add Task</button>
         </div>
     </div>
 

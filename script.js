@@ -1,108 +1,168 @@
 const columns = document.querySelectorAll(".task-column");
 const todo = document.querySelector("#todo");
-const progress = document.querySelector("#progress");
-const done = document.querySelector("#done");
-const tasks = document.querySelectorAll(".task");
-let tasksData = {};
-let dragElement = null;
-
 const toggleModal = document.querySelector("#toggleModal");
 const modal = document.querySelector(".modal");
 const modalBg = document.querySelector(".modal .bg");
+const closeModal = document.querySelector("#closeModal");
+const taskTitle = document.querySelector("#taskTitle");
+const taskDescription = document.querySelector("#taskDescription");
+const taskPriority = document.querySelector("#taskPriority");
+const taskDueDate = document.querySelector("#taskDueDate");
 const addNewTask = document.querySelector("#addNewTask");
 
-if (localStorage.getItem("kanbanTasks")) {
-    const data = JSON.parse(localStorage.getItem("kanbanTasks"));
-
-    for (const col in data) {
-        const column = document.querySelector(`#${col}`);
-        data[col].forEach(task => { addTask(task.title, task.description, column) });
-    }
-
-    updateTaskCount();
-}
-
-tasks.forEach(task => {
-    task.addEventListener("drag", e => { dragElement = task });
-});
-
-toggleModal.addEventListener("click", () => { modal.classList.toggle("active") });
-modalBg.addEventListener("click", () => { modal.classList.remove("active") });
-
-addNewTask.addEventListener("click", () => {
-    const taskTitle = document.querySelector("#taskTitle").value;
-    const taskDescription = document.querySelector("#taskDescription").value;
-
-    addTask(taskTitle, taskDescription, todo);
-    updateTaskCount();
-
-    modal.classList.remove("active");
-
-    document.querySelector("#taskTitle").value = "";
-    document.querySelector("#taskDescription").value = "";
-});
+let dragElement = null;
+let tasksData = {};
 
 function updateTaskCount() {
-    columns.forEach(col => {
-        const tasks = col.querySelectorAll(".task");
-        const count = col.querySelector(".right");
+    tasksData = {};
 
-        tasksData[col.id] = Array.from(tasks).map(task => { 
-            return { title: task.querySelector("h2").textContent, description: task.querySelector("p").textContent };
-        });
+    columns.forEach(column => {
+        const tasks = column.querySelectorAll(".task");
+        const count = column.querySelector(".count");
 
-        localStorage.setItem("kanbanTasks", JSON.stringify(tasksData));
-        count.textContent = tasks.length;
+        tasksData[column.id] = Array.from(tasks).map(task => ({
+            title: task.querySelector("h2").textContent,
+            description: task.querySelector("p").textContent,
+            priority: task.dataset.priority || "medium",
+            dueDate: task.dataset.dueDate || ""
+        }));
+
+        if (count) count.textContent = tasks.length;
     });
+
+    localStorage.setItem("kanbanTasks", JSON.stringify(tasksData));
 }
 
-function addTask(title, description, column) {
-    const div = document.createElement("div");
-    div.classList.add("task");
-    div.setAttribute("draggable", "true");
+function addTask(title, description, column, priority = "medium", dueDate = "") {
+    if (!title.trim()) return;
 
-    div.innerHTML = `
-    <h2>${title}</h2>
-    <p>${description}</p>
-    <button>Delete</button>`;
+    const task = document.createElement("div");
+    task.classList.add("task");
+    task.setAttribute("draggable", "true");
+    task.dataset.priority = priority;
+    task.dataset.dueDate = dueDate;
 
-    const deleteBtn = div.querySelector("button");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
 
-    column.appendChild(div);
+    const detail = document.createElement("p");
+    detail.textContent = description;
 
-    div.addEventListener("drag", () => { dragElement = div });
+    const meta = document.createElement("div");
+    meta.className = "task-meta";
+
+    const priorityLabel = document.createElement("span");
+    priorityLabel.className = `priority priority-${priority}`;
+    priorityLabel.textContent = priority;
+
+    const dueDateLabel = document.createElement("span");
+    dueDateLabel.className = "due-date";
+    if (dueDate) {
+        const date = new Date(`${dueDate}T00:00:00`);
+        dueDateLabel.textContent = date.toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    meta.append(priorityLabel, dueDateLabel);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
+
+    task.append(heading, detail, meta, deleteBtn);
+    column.appendChild(task);
+
+    task.addEventListener("dragstart", () => {
+        dragElement = task;
+        task.classList.add("dragging");
+    });
+
+    task.addEventListener("dragend", () => {
+        task.classList.remove("dragging");
+    });
 
     deleteBtn.addEventListener("click", () => {
-        div.remove();
+        task.remove();
         updateTaskCount();
     });
 }
 
-function addDragEvent() {
-    columns.forEach(column => {
-        column.addEventListener("dragenter", e => {
-            e.preventDefault();
-            column.classList.add("hover-over");
-        });
+const savedTasks = localStorage.getItem("kanbanTasks");
+if (savedTasks) {
+    try {
+        const data = JSON.parse(savedTasks);
+        for (const columnId in data) {
+            const column = document.querySelector(`#${columnId}`);
+            if (!column || !Array.isArray(data[columnId])) continue;
 
-        column.addEventListener("dragleave", e => {
-            e.preventDefault();
-            column.classList.remove("hover-over");
-        });
-
-        column.addEventListener("dragover", e => {
-            e.preventDefault();
-        });
-
-        column.addEventListener("drop", e => {
-            e.preventDefault();
-
-            column.appendChild(dragElement);
-            column.classList.remove("hover-over");
-
-            updateTaskCount();
-        });
-    });
+            data[columnId].forEach(task => {
+                addTask(
+                    task.title,
+                    task.description,
+                    column,
+                    task.priority,
+                    task.dueDate
+                );
+            });
+        }
+    } catch (error) {
+        console.error("Could not load saved Kanban tasks:", error);
+    }
 }
 
-addDragEvent();
+toggleModal.addEventListener("click", () => modal.classList.add("active"));
+modalBg.addEventListener("click", () => modal.classList.remove("active"));
+closeModal.addEventListener("click", () => modal.classList.remove("active"));
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") modal.classList.remove("active");
+});
+
+addNewTask.addEventListener("click", () => {
+    if (!taskTitle.value.trim()) {
+        taskTitle.focus();
+        return;
+    }
+
+    addTask(
+        taskTitle.value.trim(),
+        taskDescription.value.trim(),
+        todo,
+        taskPriority.value,
+        taskDueDate.value
+    );
+    updateTaskCount();
+
+    modal.classList.remove("active");
+    taskTitle.value = "";
+    taskDescription.value = "";
+    taskPriority.value = "medium";
+    taskDueDate.value = "";
+});
+
+columns.forEach(column => {
+    column.addEventListener("dragenter", event => {
+        event.preventDefault();
+        column.classList.add("hover-over");
+    });
+
+    column.addEventListener("dragleave", event => {
+        if (!column.contains(event.relatedTarget)) {
+            column.classList.remove("hover-over");
+        }
+    });
+
+    column.addEventListener("dragover", event => event.preventDefault());
+
+    column.addEventListener("drop", event => {
+        event.preventDefault();
+        if (dragElement) column.appendChild(dragElement);
+        column.classList.remove("hover-over");
+        dragElement = null;
+        updateTaskCount();
+    });
+});
+
+updateTaskCount();
