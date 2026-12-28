@@ -1,9 +1,17 @@
 :root {
-    --bg-primary: #000;
-    --bg-btn: #1a1a1a;
-    --bg-task: #2a2a2a;
-    --delete-btn: #ff4d4d;
+    --bg-primary: #0b0d10;
+    --bg-nav: #111318;
+    --bg-btn: #171a20;
+    --bg-task: #23262e;
+    --border: #2b2f39;
+    --accent: #7c83fd;
+    --accent-hover: #8f95ff;
+    --todo: #9ca3af;
+    --progress: #f5b84b;
+    --done: #4ade80;
+    --delete-btn: #fb7185;
     --text-primary: #f4f4f4;
+    --text-secondary: #9da3b0;
 
     /* Padding variables */
     --nav-padding: var(--padding-lg) var(--padding-xxl);
@@ -52,42 +60,77 @@ nav {
     justify-content: space-between;
     position: sticky;
     top: 0;
-    background-color: var(--bg-primary);
+    background-color: rgba(17, 19, 24, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    z-index: 20;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--padding-md);
+}
+
+.brand .left {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    box-shadow: 0 8px 24px rgba(124, 131, 253, 0.22);
 }
 
 nav button {
-    background-color: var(--bg-btn);
+    background-color: var(--accent);
     border: none;
     border-radius: var(--border-radius-md);
     outline: none;
-    color: var(--text-primary);
-    padding: var(--padding-md) var(--padding-lg);
+    color: #fff;
+    font-weight: 700;
+    padding: 11px 16px;
     cursor: pointer;
+    transition: 0.2s ease;
+}
+
+nav button:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
 }
 
 section {
     padding: var(--section-padding);
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-grow: 1;
-    gap: var(--padding-xxl);
+    gap: var(--padding-xl);
+    min-height: 0;
+    overflow-x: auto;
 }
 
 section .task-column {
-    width: 100%;
-    flex-grow: 1;
+    min-width: 300px;
+    width: calc((100% - 40px) / 3);
+    max-width: 420px;
+    flex: 1 0 300px;
     background-color: var(--bg-btn);
-    padding: var(--padding-md);
+    border: 1px solid var(--border);
+    padding: var(--padding-lg);
     display: flex;
     flex-direction: column;
-    gap: var(--padding-md);
-    border-radius: var(--border-radius-md);
-    transition: all 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+    gap: 12px;
+    border-radius: var(--border-radius-lg);
+    transition: 0.2s ease;
 }
 
 section .task-column.hover-over {
-    border: 2px dashed var(--text-primary);
-    scale: 1.05;
+    border: 2px dashed var(--accent);
+    background-color: rgba(124, 131, 253, 0.08);
 }
 
 .task-column .heading {
@@ -95,27 +138,123 @@ section .task-column.hover-over {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 2px 2px 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.task-column .heading .left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.todo-dot { background: var(--todo); }
+.progress-dot { background: var(--progress); }
+.done-dot { background: var(--done); }
+
+.count {
+    min-width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--bg-task);
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
 .task-column .task {
     background-color: var(--bg-task);
-    padding: var(--padding-md);
-    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    padding: 14px;
+    border-radius: 12px;
     display: flex;
     flex-direction: column;
-    gap: var(--padding-sm);
+    gap: 8px;
     cursor: grab;
+    transition: 0.2s ease;
+}
+
+.task-column .task:hover {
+    border-color: #3a3f4b;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+
+.task-column .task.dragging {
+    opacity: 0.5;
+    transform: rotate(2deg);
+}
+
+.task h2 {
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.task p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.task-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.priority {
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.priority-low {
+    background: rgba(156, 163, 175, 0.14);
+    color: #cbd0d8;
+}
+
+.priority-medium {
+    background: rgba(245, 184, 75, 0.14);
+    color: #f7c66a;
+}
+
+.priority-high {
+    background: rgba(251, 113, 133, 0.14);
+    color: #fb91a1;
+}
+
+.due-date {
+    color: var(--text-secondary);
+    font-size: 12px;
 }
 
 .task-column .task button {
-    background-color: var(--delete-btn);
-    color: var(--text-primary);
-    align-self: flex-end;
+    background: transparent;
+    color: var(--delete-btn);
+    font-size: 12px;
+    font-weight: 700;
+    align-self: flex-start;
     cursor: pointer;
-    padding: var(--padding-sm) var(--padding-md);
+    padding: 4px 0 0;
     border: none;
-    border-radius: var(--border-radius-sm);
     outline: none;
+}
+
+.task-column .task button:hover {
+    color: #ff9aaa;
 }
 
 .modal {
@@ -137,37 +276,157 @@ section .task-column.hover-over {
     position: absolute;
     height: 100%;
     width: 100%;
-    background-color: rgba(61, 61, 61, 0.4);
-    backdrop-filter: blur(5px);
+    background-color: rgba(5, 6, 8, 0.72);
+    backdrop-filter: blur(8px);
 }
 
 .modal .center {
     background-color: var(--bg-btn);
-    padding: var(--padding-xxl);
-    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+    padding: 26px;
+    border-radius: 16px;
+    width: min(420px, calc(100vw - 32px));
     display: flex;
     flex-direction: column;
-    gap: var(--padding-md);
+    gap: 10px;
     z-index: 10;
 }
 
-.modal .center input, .modal .center textarea {
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.modal-header h2 {
+    font-size: 22px;
+    margin-top: 2px;
+}
+
+.modal-eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.close-modal {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    background: var(--bg-task) !important;
+    color: var(--text-secondary) !important;
+    font-size: 22px;
+    line-height: 1;
+    padding: 0 !important;
+}
+
+.modal .center label {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.modal .center input,
+.modal .center textarea,
+.modal .center select {
     background-color: var(--bg-task);
     color: var(--text-primary);
-    border: none;
+    border: 1px solid var(--border);
     outline: none;
-    padding: var(--padding-md);
-    border-radius: var(--border-radius-sm);
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    font: inherit;
+}
+
+.modal .center input:focus,
+.modal .center textarea:focus,
+.modal .center select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124, 131, 253, 0.12);
+}
+
+.modal .center textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.task-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.task-options > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .modal .center button {
-    background-color: var(--bg-task);
+    background-color: var(--accent);
     color: var(--text-primary);
     border: none;
     outline: none;
-    padding: var(--padding-md) var(--padding-lg);
-    border-radius: var(--border-radius-sm);
+    padding: 12px 18px;
+    border-radius: 8px;
     cursor: pointer;
-    width: fit-content;
-    align-self: center;
+    width: 100%;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.modal .center button:hover {
+    background-color: var(--accent-hover);
+}
+
+@media (max-width: 768px) {
+    :root {
+        --nav-padding: 14px 16px;
+        --section-padding: 16px;
+    }
+
+    nav {
+        align-items: center;
+    }
+
+    .brand .left {
+        font-size: 20px;
+    }
+
+    .brand-mark {
+        width: 24px;
+        height: 24px;
+    }
+
+    nav button {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    section {
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        gap: 12px;
+    }
+
+    section .task-column {
+        min-width: calc(100vw - 48px);
+        max-width: none;
+        height: fit-content;
+        max-height: calc(100vh - 140px);
+        overflow-y: auto;
+        scroll-snap-align: start;
+    }
+
+    .task-options {
+        grid-template-columns: 1fr;
+    }
 }
