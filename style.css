@@ -79,11 +79,9 @@ nav {
 }
 
 .brand-mark {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--accent), #a78bfa);
-    box-shadow: 0 8px 24px rgba(124, 131, 253, 0.22);
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
 }
 
 nav button {
@@ -402,8 +400,8 @@ section .task-column.hover-over {
     }
 
     .brand-mark {
-        width: 24px;
-        height: 24px;
+        width: 32px;
+        height: 32px;
     }
 
     nav button {
